@@ -13,15 +13,9 @@ from goliath_crop.semantic.export import request_row_type
 
 
 def _connect():
-    import psycopg
+    from goliath_crop.db import connect
 
-    return psycopg.connect(
-        host=os.environ["PGHOST"],
-        port=os.environ.get("PGPORT", "5432"),
-        dbname=os.environ["PGDATABASE"],
-        user=os.environ["PGUSER"],
-        password=os.environ.get("PGPASSWORD"),
-    )
+    return connect()
 
 
 def _entity_by_code(code: str):

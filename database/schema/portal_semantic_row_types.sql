@@ -4,119 +4,414 @@
 */
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_farm_row';
+  v_desired text[] := ARRAY['farm_id', 'organization_id', 'name', 'location', 'timezone', 'units'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'text', 'text', 'text', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_farm_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_farm_row AS (
   farm_id integer,
   organization_id integer,
-  name text
+  name text,
+  location text,
+  timezone text,
+  units text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_farm_row CASCADE;
+    CREATE TYPE portal.crop_farm_row AS (
+  farm_id integer,
+  organization_id integer,
+  name text,
+  location text,
+  timezone text,
+  units text
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_field_row';
+  v_desired text[] := ARRAY['field_id', 'farm_id', 'name', 'area_ha', 'soil_type', 'geometry'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'text', 'double precision', 'text', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_field_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_field_row AS (
   field_id integer,
   farm_id integer,
-  name text
+  name text,
+  area_ha double precision,
+  soil_type text,
+  geometry text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_field_row CASCADE;
+    CREATE TYPE portal.crop_field_row AS (
+  field_id integer,
+  farm_id integer,
+  name text,
+  area_ha double precision,
+  soil_type text,
+  geometry text
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_plot_row';
+  v_desired text[] := ARRAY['plot_id', 'field_id', 'trial_id', 'code', 'omics_run_ref', 'geometry'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'integer', 'text', 'text', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_plot_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_plot_row AS (
   plot_id integer,
   field_id integer,
-  code text
+  trial_id integer,
+  code text,
+  omics_run_ref text,
+  geometry text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_plot_row CASCADE;
+    CREATE TYPE portal.crop_plot_row AS (
+  plot_id integer,
+  field_id integer,
+  trial_id integer,
+  code text,
+  omics_run_ref text,
+  geometry text
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_season_row';
+  v_desired text[] := ARRAY['season_id', 'farm_id', 'year', 'campaign', 'status'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'integer', 'text', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_season_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_season_row AS (
   season_id integer,
   farm_id integer,
-  year integer
+  year integer,
+  campaign text,
+  status text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_season_row CASCADE;
+    CREATE TYPE portal.crop_season_row AS (
+  season_id integer,
+  farm_id integer,
+  year integer,
+  campaign text,
+  status text
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_planting_row';
+  v_desired text[] := ARRAY['planting_id', 'field_id', 'season_id', 'variety_id', 'sown_on', 'density', 'seed_lot'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'integer', 'integer', 'text', 'double precision', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_planting_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_planting_row AS (
   planting_id integer,
   field_id integer,
   season_id integer,
-  variety_id integer
+  variety_id integer,
+  sown_on text,
+  density double precision,
+  seed_lot text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_planting_row CASCADE;
+    CREATE TYPE portal.crop_planting_row AS (
+  planting_id integer,
+  field_id integer,
+  season_id integer,
+  variety_id integer,
+  sown_on text,
+  density double precision,
+  seed_lot text
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_variety_row';
+  v_desired text[] := ARRAY['variety_id', 'crop_id', 'species', 'variety', 'maturity_days', 'gdd_base_c'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'text', 'text', 'integer', 'double precision'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_variety_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_variety_row AS (
   variety_id integer,
   crop_id integer,
-  variety text
+  species text,
+  variety text,
+  maturity_days integer,
+  gdd_base_c double precision
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_variety_row CASCADE;
+    CREATE TYPE portal.crop_variety_row AS (
+  variety_id integer,
+  crop_id integer,
+  species text,
+  variety text,
+  maturity_days integer,
+  gdd_base_c double precision
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_operation_row';
+  v_desired text[] := ARRAY['operation_id', 'planting_id', 'kind', 'performed_on', 'rate', 'rate_unit', 'equipment', 'operator'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'text', 'timestamptz', 'double precision', 'text', 'text', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_operation_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_operation_row AS (
   operation_id integer,
   planting_id integer,
   kind text,
-  performed_on text
+  performed_on timestamptz,
+  rate double precision,
+  rate_unit text,
+  equipment text,
+  operator text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_operation_row CASCADE;
+    CREATE TYPE portal.crop_operation_row AS (
+  operation_id integer,
+  planting_id integer,
+  kind text,
+  performed_on timestamptz,
+  rate double precision,
+  rate_unit text,
+  equipment text,
+  operator text
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_input_lot_row';
+  v_desired text[] := ARRAY['input_lot_id', 'item_id', 'item_name', 'lot', 'on_hand', 'unit'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'text', 'text', 'double precision', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_input_lot_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
+    CREATE TYPE portal.crop_input_lot_row AS (
+  input_lot_id integer,
+  item_id integer,
+  item_name text,
+  lot text,
+  on_hand double precision,
+  unit text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_input_lot_row CASCADE;
     CREATE TYPE portal.crop_input_lot_row AS (
   input_lot_id integer,
   item_id integer,
@@ -129,158 +424,555 @@ BEGIN
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_trial_row';
+  v_desired text[] := ARRAY['trial_id', 'season_id', 'name', 'design', 'treatment_count', 'replicate_count'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'text', 'text', 'integer', 'integer'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_trial_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_trial_row AS (
   trial_id integer,
   season_id integer,
-  name text
+  name text,
+  design text,
+  treatment_count integer,
+  replicate_count integer
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_trial_row CASCADE;
+    CREATE TYPE portal.crop_trial_row AS (
+  trial_id integer,
+  season_id integer,
+  name text,
+  design text,
+  treatment_count integer,
+  replicate_count integer
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_weather_row';
+  v_desired text[] := ARRAY['field_id', 'date', 'tmin', 'tmax', 'precip', 'gdd', 'et0', 'source'];
+  v_desired_types text[] := ARRAY['integer', 'text', 'double precision', 'double precision', 'double precision', 'double precision', 'double precision', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_weather_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_weather_row AS (
   field_id integer,
-  date text
+  date text,
+  tmin double precision,
+  tmax double precision,
+  precip double precision,
+  gdd double precision,
+  et0 double precision,
+  source text
     );
-  END IF;
-END $$;
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_sensor_row'
-  ) THEN
-    CREATE TYPE portal.crop_sensor_row AS (
-  device_id integer,
-  farm_id integer,
-  kind text
-    );
-  END IF;
-END $$;
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_reading_row'
-  ) THEN
-    CREATE TYPE portal.crop_reading_row AS (
-  device_id integer,
-  ts text,
-  metric text,
-  value double precision
-    );
-  END IF;
-END $$;
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_scene_row'
-  ) THEN
-    CREATE TYPE portal.crop_scene_row AS (
-  scene_id integer,
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_weather_row CASCADE;
+    CREATE TYPE portal.crop_weather_row AS (
   field_id integer,
-  acquired_at text,
+  date text,
+  tmin double precision,
+  tmax double precision,
+  precip double precision,
+  gdd double precision,
+  et0 double precision,
   source text
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_sensor_row';
+  v_desired text[] := ARRAY['device_id', 'farm_id', 'kind', 'field_id', 'label', 'last_reading_at'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'text', 'integer', 'text', 'timestamptz'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_scouting_row'
-  ) THEN
-    CREATE TYPE portal.crop_scouting_row AS (
-  observation_id integer,
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
+    CREATE TYPE portal.crop_sensor_row AS (
+  device_id integer,
+  farm_id integer,
+  kind text,
   field_id integer,
-  observed_at text,
-  pest text,
-  severity integer
+  label text,
+  last_reading_at timestamptz
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_sensor_row CASCADE;
+    CREATE TYPE portal.crop_sensor_row AS (
+  device_id integer,
+  farm_id integer,
+  kind text,
+  field_id integer,
+  label text,
+  last_reading_at timestamptz
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_reading_row';
+  v_desired text[] := ARRAY['device_id', 'ts', 'metric', 'value', 'bucket'];
+  v_desired_types text[] := ARRAY['integer', 'timestamptz', 'text', 'double precision', 'timestamptz'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_irrigation_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
+    CREATE TYPE portal.crop_reading_row AS (
+  device_id integer,
+  ts timestamptz,
+  metric text,
+  value double precision,
+  bucket timestamptz
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_reading_row CASCADE;
+    CREATE TYPE portal.crop_reading_row AS (
+  device_id integer,
+  ts timestamptz,
+  metric text,
+  value double precision,
+  bucket timestamptz
+    );
+  END IF;
+END $$;
+
+DO $$
+DECLARE
+  v_typname constant text := 'crop_scene_row';
+  v_desired text[] := ARRAY['scene_id', 'field_id', 'acquired_at', 'source', 'ndvi_mean', 'cog_uri'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'timestamptz', 'text', 'double precision', 'text'];
+  v_existing text[];
+  v_i int;
+BEGIN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
+    CREATE TYPE portal.crop_scene_row AS (
+  scene_id integer,
+  field_id integer,
+  acquired_at timestamptz,
+  source text,
+  ndvi_mean double precision,
+  cog_uri text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_scene_row CASCADE;
+    CREATE TYPE portal.crop_scene_row AS (
+  scene_id integer,
+  field_id integer,
+  acquired_at timestamptz,
+  source text,
+  ndvi_mean double precision,
+  cog_uri text
+    );
+  END IF;
+END $$;
+
+DO $$
+DECLARE
+  v_typname constant text := 'crop_scouting_row';
+  v_desired text[] := ARRAY['observation_id', 'field_id', 'observed_at', 'pest', 'pest_name', 'severity', 'notes', 'geo_json', 'photo_uri'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'timestamptz', 'text', 'text', 'integer', 'text', 'text', 'text'];
+  v_existing text[];
+  v_i int;
+BEGIN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
+    CREATE TYPE portal.crop_scouting_row AS (
+  observation_id integer,
+  field_id integer,
+  observed_at timestamptz,
+  pest text,
+  pest_name text,
+  severity integer,
+  notes text,
+  geo_json text,
+  photo_uri text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_scouting_row CASCADE;
+    CREATE TYPE portal.crop_scouting_row AS (
+  observation_id integer,
+  field_id integer,
+  observed_at timestamptz,
+  pest text,
+  pest_name text,
+  severity integer,
+  notes text,
+  geo_json text,
+  photo_uri text
+    );
+  END IF;
+END $$;
+
+DO $$
+DECLARE
+  v_typname constant text := 'crop_irrigation_row';
+  v_desired text[] := ARRAY['field_id', 'schedule_date', 'depletion_mm', 'soil_moisture_pct', 'recommended_irrigation_mm', 'etc_mm', 'precip_mm', 'applied_irrigation_mm', 'computed_at'];
+  v_desired_types text[] := ARRAY['integer', 'text', 'double precision', 'double precision', 'double precision', 'double precision', 'double precision', 'double precision', 'timestamptz'];
+  v_existing text[];
+  v_i int;
+BEGIN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_irrigation_row AS (
   field_id integer,
   schedule_date text,
   depletion_mm double precision,
-  recommended_irrigation_mm double precision
+  soil_moisture_pct double precision,
+  recommended_irrigation_mm double precision,
+  etc_mm double precision,
+  precip_mm double precision,
+  applied_irrigation_mm double precision,
+  computed_at timestamptz
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_irrigation_row CASCADE;
+    CREATE TYPE portal.crop_irrigation_row AS (
+  field_id integer,
+  schedule_date text,
+  depletion_mm double precision,
+  soil_moisture_pct double precision,
+  recommended_irrigation_mm double precision,
+  etc_mm double precision,
+  precip_mm double precision,
+  applied_irrigation_mm double precision,
+  computed_at timestamptz
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_yield_row';
+  v_desired text[] := ARRAY['planting_id', 'season_id', 'field_id', 'measured_t_ha', 'predicted_t_ha', 'model_version', 'predicted_at'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'integer', 'double precision', 'double precision', 'text', 'timestamptz'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_yield_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_yield_row AS (
   planting_id integer,
   season_id integer,
-  field_id integer
+  field_id integer,
+  measured_t_ha double precision,
+  predicted_t_ha double precision,
+  model_version text,
+  predicted_at timestamptz
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_yield_row CASCADE;
+    CREATE TYPE portal.crop_yield_row AS (
+  planting_id integer,
+  season_id integer,
+  field_id integer,
+  measured_t_ha double precision,
+  predicted_t_ha double precision,
+  model_version text,
+  predicted_at timestamptz
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_sample_row';
+  v_desired text[] := ARRAY['sample_id', 'field_id', 'plot_id', 'kind', 'collected_on', 'depth_cm', 'geo_json', 'omics_run_ref', 'n_ppm', 'p_ppm', 'k_ppm', 'ph', 'om_pct'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'integer', 'text', 'text', 'double precision', 'text', 'text', 'double precision', 'double precision', 'double precision', 'double precision', 'double precision'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_sample_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_sample_row AS (
   sample_id integer,
   field_id integer,
+  plot_id integer,
   kind text,
-  collected_on text
+  collected_on text,
+  depth_cm double precision,
+  geo_json text,
+  omics_run_ref text,
+  n_ppm double precision,
+  p_ppm double precision,
+  k_ppm double precision,
+  ph double precision,
+  om_pct double precision
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_sample_row CASCADE;
+    CREATE TYPE portal.crop_sample_row AS (
+  sample_id integer,
+  field_id integer,
+  plot_id integer,
+  kind text,
+  collected_on text,
+  depth_cm double precision,
+  geo_json text,
+  omics_run_ref text,
+  n_ppm double precision,
+  p_ppm double precision,
+  k_ppm double precision,
+  ph double precision,
+  om_pct double precision
     );
   END IF;
 END $$;
 
 DO $$
+DECLARE
+  v_typname constant text := 'crop_groundstation_link_row';
+  v_desired text[] := ARRAY['link_id', 'field_id', 'external_flight_ref', 'telemetry_uri', 'imagery_uri', 'source_product', 'registered_at', 'notes'];
+  v_desired_types text[] := ARRAY['integer', 'integer', 'text', 'text', 'text', 'text', 'timestamptz', 'text'];
+  v_existing text[];
+  v_i int;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_type t
-    JOIN pg_namespace n ON n.oid = t.typnamespace
-    WHERE n.nspname = 'portal' AND t.typname = 'crop_groundstation_link_row'
-  ) THEN
+  SELECT array_agg(a.attname ORDER BY a.attnum)
+  INTO v_existing
+  FROM pg_type t
+  JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+  WHERE n.nspname = 'portal' AND t.typname = v_typname AND t.typtype = 'c';
+
+  IF v_existing IS NULL THEN
     CREATE TYPE portal.crop_groundstation_link_row AS (
   link_id integer,
   field_id integer,
   external_flight_ref text,
+  telemetry_uri text,
+  imagery_uri text,
   source_product text,
-  registered_at text
+  registered_at timestamptz,
+  notes text
+    );
+  ELSIF v_existing = v_desired THEN
+    NULL;
+  ELSIF coalesce(array_length(v_existing, 1), 0) < array_length(v_desired, 1)
+        AND v_existing = v_desired[1:array_length(v_existing, 1)] THEN
+    FOR v_i IN array_length(v_existing, 1) + 1 .. array_length(v_desired, 1) LOOP
+      BEGIN
+        EXECUTE format(
+          'ALTER TYPE portal.%I ADD ATTRIBUTE %I %s',
+          v_typname, v_desired[v_i], v_desired_types[v_i]
+        );
+      EXCEPTION
+        WHEN duplicate_column THEN NULL;
+      END;
+    END LOOP;
+  ELSE
+    DROP TYPE IF EXISTS portal.crop_groundstation_link_row CASCADE;
+    CREATE TYPE portal.crop_groundstation_link_row AS (
+  link_id integer,
+  field_id integer,
+  external_flight_ref text,
+  telemetry_uri text,
+  imagery_uri text,
+  source_product text,
+  registered_at timestamptz,
+  notes text
     );
   END IF;
 END $$;

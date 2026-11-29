@@ -18,7 +18,7 @@ SCHEMA_DIR="$REPO_ROOT/database/schema"
 export PGPORT="${PGPORT:-5432}"
 : "${PGDATABASE:?Set PGDATABASE (libpq database name)}"
 : "${PGUSER:?Set PGUSER (libpq user)}"
-export PGSSLMODE="${PGSSLMODE:-prefer}"
+# Use PGSSLMODE=verify-full with PGSSLROOTCERT for verified TLS (required in CI and production).
 
 if [[ -z "${PGPASSWORD:-}" && -z "${PGPASSFILE:-}" ]]; then
   echo "Set PGPASSWORD or PGPASSFILE for database authentication." >&2
