@@ -8,6 +8,8 @@ from typing import Generator, Optional
 
 import psycopg
 
+from goliath_worker.pg_tls import default_sslmode
+
 
 def libpq_configured() -> bool:
     return bool(os.environ.get("PGHOST") and os.environ.get("PGDATABASE") and os.environ.get("PGUSER"))
@@ -26,6 +28,7 @@ def connect(
         dbname=os.environ["PGDATABASE"],
         user=user or os.environ["PGUSER"],
         password=os.environ.get("PGPASSWORD"),
+        sslmode=default_sslmode(),
     ) as conn:
         yield conn
 

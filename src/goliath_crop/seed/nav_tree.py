@@ -7,15 +7,9 @@ import sys
 
 
 def _connect():
-    import psycopg
+    from goliath_crop.db import connect
 
-    return psycopg.connect(
-        host=os.environ["PGHOST"],
-        port=os.environ.get("PGPORT", "5432"),
-        dbname=os.environ["PGDATABASE"],
-        user=os.environ["PGUSER"],
-        password=os.environ.get("PGPASSWORD"),
-    )
+    return connect()
 
 
 NAV_SPEC = (
