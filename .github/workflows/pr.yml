@@ -41,12 +41,6 @@ jobs:
 
       - name: Install package
         run: python -m pip install -U pip && python -m pip install -e ".[dev]"
-        env:
-          PGHOST: localhost
-          PGPORT: 5432
-          PGUSER: postgres
-          PGPASSWORD: goliath_ci
-          PGDATABASE: goliath_crop_test
 
       - name: Semantic catalog export check
         run: |
@@ -57,7 +51,10 @@ jobs:
         run: pyrefly check
 
       - name: Unit tests
-        run: pytest -q
+        run: pytest -q --ignore=tests/test_db_tls.py
+
+      - name: Postgres verify-full TLS smoke test
+        run: pytest -q tests/test_db_tls.py
         env:
           PGHOST: localhost
           PGPORT: 5432
